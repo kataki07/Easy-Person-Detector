@@ -1,60 +1,68 @@
-# Easy Person Detector (EPD)
+# تشخیص افراد (Easy Person Detector - EPD)
 
-A modular Python computer-vision project for detecting and tracking people in workplace images and videos.
+یک پروژه ماژولار مبتنی بر پایتون در حوزه بینایی ماشین برای تشخیص و ردیابی افراد در تصاویر و ویدئوهای محیط‌های کاری.
 
-## Current scope
-- Detect people with Ultralytics YOLO (COCO person class).
-- Track people across video frames with ByteTrack.
-- Process still images and video files with OpenCV.
-- Annotate detections with confidence and track IDs.
-- Keep work-status as **unknown** until a dedicated, validated activity-recognition model and workplace-specific rules are added.
+## قابلیت‌های فعلی
 
-A person detector cannot determine whether someone is working. Standing still is not evidence of idleness, and a single image often lacks enough context. EPD will only make work-status estimates from observable, job-relevant actions and will preserve an unknown state when evidence is insufficient.
+- تشخیص افراد با استفاده از Ultralytics YOLO (کلاس person در مجموعه‌داده COCO).
+- ردیابی افراد در فریم‌های ویدئو با استفاده از ByteTrack.
+- پردازش تصاویر ثابت و فایل‌های ویدئویی با استفاده از OpenCV.
+- نمایش میزان اطمینان تشخیص و شناسه‌های ردیابی روی تصویر.
+- وضعیت کاری افراد تا زمانی که مدل اختصاصی و اعتبارسنجی‌شده‌ای برای تشخیص فعالیت و قوانین متناسب با محیط کار اضافه نشده باشد، به‌صورت **نامشخص (unknown)** باقی می‌ماند.
 
-## Architecture
-1. Input: image or video file.
-2. Preprocessing: OpenCV frame/image loading.
-3. Person detection: Ultralytics YOLO.
-4. Tracking: ByteTrack for persistent video IDs.
-5. Activity analysis (future): pose estimation and temporal action recognition.
-6. Work-status engine: combine activity evidence and scene context.
-7. Output: annotated image/video and later structured reports.
+مدل تشخیص افراد به‌تنهایی نمی‌تواند مشخص کند که آیا شخصی مشغول کار است یا خیر. بی‌حرکت ایستادن به معنای بیکار بودن نیست و یک تصویر ثابت معمولاً اطلاعات کافی برای چنین نتیجه‌گیری‌ای ندارد. EPD فقط زمانی تخمینی از وضعیت کاری ارائه خواهد کرد که شواهد قابل مشاهده و مرتبط با وظیفه وجود داشته باشد؛ در صورت کافی نبودن شواهد، وضعیت نامشخص باقی می‌ماند.
 
-## Setup
-Python 3.10+ is recommended.
+## معماری پروژه
+
+1. **ورودی (Input):** دریافت تصویر یا فایل ویدئویی.
+2. **پیش‌پردازش (Preprocessing):** بارگذاری تصویر یا فریم ویدئو با استفاده از OpenCV.
+3. **تشخیص افراد (Person Detection):** شناسایی افراد با استفاده از Ultralytics YOLO.
+4. **ردیابی (Tracking):** استفاده از ByteTrack برای اختصاص شناسه‌های پایدار به افراد در ویدئو.
+5. **تحلیل فعالیت (در آینده):** تخمین وضعیت بدن و تشخیص فعالیت با استفاده از توالی زمانی فریم‌ها.
+6. **موتور تشخیص وضعیت کاری:** ترکیب شواهد مربوط به فعالیت و اطلاعات محیط.
+7. **خروجی (Output):** تولید تصویر یا ویدئوی حاشیه‌نویسی‌شده و در آینده گزارش‌های ساختاریافته.
+
+## راه‌اندازی پروژه (Setup)
+
+استفاده از Python نسخه 3.10 یا بالاتر توصیه می‌شود.
 
 ```bash
 python -m venv .venv
-# Windows: .venv\Scripts\activate
+# Windows: .venv\\Scripts\\activate
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Run
-Image:
+## اجرای پروژه (Run)
+
+### پردازش تصویر
+
 ```bash
 python main.py --source samples/hall.jpg --output outputs/images/hall_result.jpg
 ```
 
-Video:
+### پردازش ویدئو
+
 ```bash
 python main.py --source samples/hall.mp4 --output outputs/videos/hall_result.mp4
 ```
 
-Optional:
+### تنظیمات اختیاری
+
 ```bash
 python main.py --source hall.mp4 --output result.mp4 --weights yolo11s.pt --device 0
 ```
 
-The default weights are `yolo11n.pt`; Ultralytics downloads them on first run. Install a PyTorch build suitable for your CPU/CUDA environment.
+وزن پیش‌فرض مدل `yolo11n.pt` است و Ultralytics در اولین اجرا آن را به‌صورت خودکار دانلود می‌کند. نسخه مناسبی از PyTorch را متناسب با محیط پردازشی CPU یا CUDA خود نصب کنید.
 
-## Roadmap
-- [x] YOLO person detection baseline
-- [x] ByteTrack video tracking baseline
-- [x] Image and video processing pipelines
-- [ ] Workplace zones and task context
-- [ ] Pose/action recognition model
-- [ ] Evaluated work-status classification
-- [ ] GUI and reporting
+## نقشه راه (Roadmap)
 
-Use appropriate notice, consent, access controls, and workplace privacy policies when processing people.
+- [x] پیاده‌سازی اولیه تشخیص افراد با YOLO
+- [x] پیاده‌سازی اولیه ردیابی افراد در ویدئو با ByteTrack
+- [x] پیاده‌سازی خط پردازش تصویر و ویدئو
+- [ ] تعریف نواحی محیط کار و افزودن اطلاعات مربوط به وظایف
+- [ ] افزودن مدل تخمین وضعیت بدن و تشخیص فعالیت
+- [ ] پیاده‌سازی و ارزیابی طبقه‌بندی وضعیت کاری
+- [ ] توسعه رابط کاربری گرافیکی و سیستم گزارش‌گیری
+
+هنگام پردازش تصاویر افراد، اطلاع‌رسانی مناسب، دریافت رضایت لازم، کنترل سطح دسترسی و رعایت سیاست‌های حریم خصوصی محیط کار را در نظر بگیرید.
