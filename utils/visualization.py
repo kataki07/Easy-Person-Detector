@@ -24,10 +24,10 @@ def annotate_result(frame, result, activity_results=None):
         else:
             label = f"{identity} | work status: unknown | {confidence:.2f}"
 
-        cv2.rectangle(annotated, (x1, y1), (x2, y2), (0, 190, 255), 2)
+        cv2.rectangle(annotated, (x1, y1), (x2, y2), (0, 255, 0), 2)
         cv2.putText(
             annotated, label, (x1, max(22, y1 - 8)),
-            cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 190, 255), 2, cv2.LINE_AA
+            cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 2, cv2.LINE_AA
         )
 
     return annotated
