@@ -26,8 +26,8 @@ def annotate_result(frame, result, activity_results=None):
 
         cv2.rectangle(annotated, (x1, y1), (x2, y2), (0, 255, 0), 2)
         cv2.putText(
-            annotated, label, (x1, max(22, y1 - 8)),
-            cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 2, cv2.LINE_AA
+            annotated, label, (x1, max(30, y1 - 12)),
+            cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 3, cv2.LINE_AA
         )
 
     return annotated
