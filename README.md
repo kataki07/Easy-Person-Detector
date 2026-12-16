@@ -1,81 +1,98 @@
-# Easy Person Detector (EPD)
+# تشخیص افراد (Easy Person Detector - EPD)
 
-A modular Python computer-vision project for detecting people and analyzing visible activities in workplace images.
+یک پروژه ماژولار مبتنی بر پایتون در حوزه بینایی ماشین (Computer Vision) برای تشخیص افراد و تحلیل فعالیت‌های قابل مشاهده آن‌ها در تصاویر محیط‌های کاری.
 
-## Current scope
-- Detect people with Ultralytics YOLO (COCO person class).
-- Track people across video frames with ByteTrack.
-- Process still images and video files with OpenCV.
-- Optionally analyze each detected person's crop with a local Ollama vision-language model.
-- Annotate image detections with the observed activity and a conservative work-status estimate.
+## قابلیت‌های فعلی
 
-A person detector cannot determine whether someone is working. Standing still is not evidence of idleness, and a single image often lacks enough context. The still-image VLM mode therefore uses only `working` or `unknown`; it never infers `idle` from one frame. Treat VLM results as visual estimates that require validation in the target workplace.
+- تشخیص افراد با استفاده از Ultralytics YOLO (کلاس person در مجموعه‌داده COCO).
+- ردیابی افراد در فریم‌های ویدئو با استفاده از ByteTrack.
+- پردازش تصاویر ثابت و فایل‌های ویدئویی با استفاده از OpenCV.
+- امکان تحلیل تصویر برش‌خورده هر فرد شناسایی‌شده با استفاده از یک مدل بینایی-زبانی (VLM) محلی از طریق Ollama.
+- نمایش فعالیت مشاهده‌شده و تخمین محتاطانه وضعیت کاری افراد روی تصویر.
 
-## Architecture
-1. Input: image or video file.
-2. Preprocessing: OpenCV image/frame loading.
-3. Person detection: Ultralytics YOLO.
-4. Tracking: ByteTrack for persistent video IDs.
-5. Optional image activity analysis: send each detected person's crop with nearby scene context to a local Ollama VLM.
-6. Work-status estimate: preserve `unknown` when direct evidence is insufficient.
-7. Output: annotated image/video.
+مدل تشخیص افراد به‌تنهایی نمی‌تواند مشخص کند که آیا شخصی مشغول کار است یا خیر. بی‌حرکت ایستادن به معنای بیکار بودن نیست و یک تصویر ثابت معمولاً اطلاعات کافی برای چنین نتیجه‌گیری‌ای ندارد. به همین دلیل، حالت VLM برای تصاویر ثابت فقط از دو وضعیت `working` و `unknown` استفاده می‌کند و هرگز صرفاً بر اساس یک فریم، وضعیت `idle` را نتیجه نمی‌گیرد. نتایج VLM تخمین‌هایی بصری هستند و باید در محیط کاری هدف اعتبارسنجی شوند.
 
-## Setup
-Python 3.10+ is recommended.
+## معماری پروژه
+
+1. **ورودی (Input):** دریافت تصویر یا فایل ویدئویی.
+2. **پیش‌پردازش (Preprocessing):** بارگذاری تصویر یا فریم ویدئو با استفاده از OpenCV.
+3. **تشخیص افراد (Person Detection):** شناسایی افراد با استفاده از Ultralytics YOLO.
+4. **ردیابی (Tracking):** استفاده از ByteTrack برای اختصاص شناسه‌های پایدار به افراد در ویدئو.
+5. **تحلیل اختیاری فعالیت در تصویر:** ارسال تصویر برش‌خورده هر فرد به همراه بخشی از محیط اطراف او به مدل VLM محلی در Ollama.
+6. **تخمین وضعیت کاری:** در صورت کافی نبودن شواهد مستقیم، وضعیت فرد `unknown` باقی می‌ماند.
+7. **خروجی (Output):** تولید تصویر یا ویدئوی حاشیه‌نویسی‌شده و پردازش‌شده.
+
+## راه‌اندازی پروژه (Setup)
+
+استفاده از Python نسخه 3.10 یا بالاتر توصیه می‌شود.
 
 ```bash
 python -m venv .venv
-# Windows: .venv\Scripts\activate
+# Windows: .venv\\Scripts\\activate
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Install and start Ollama, then download a vision model:
+### نصب و راه‌اندازی Ollama
+
+ابتدا Ollama را نصب و اجرا کنید، سپس مدل بینایی موردنظر را دریافت کنید:
 
 ```bash
 ollama pull qwen3-vl:2b
 ollama list
 ```
 
-Ollama should be running locally at `http://localhost:11434`.
+Ollama باید به‌صورت محلی روی آدرس `http://localhost:11434` در حال اجرا باشد.
 
-## Run
-Person detection only:
+## اجرای پروژه (Run)
+
+### فقط تشخیص افراد
+
+برای تشخیص افراد در یک تصویر:
 
 ```bash
 python main.py --source sample/work.png --output outputs/work_detection.jpg
 ```
 
-Person detection plus local VLM analysis (still images only in this first integration):
+### تشخیص افراد به همراه تحلیل فعالیت با VLM محلی
+
+برای فعال‌کردن تحلیل فعالیت افراد در تصاویر ثابت (در نسخه فعلی، تحلیل VLM فقط برای تصاویر ثابت در دسترس است):
 
 ```bash
 python main.py --source sample/work.png --output outputs/work_activity.jpg --analyze-activities
 ```
 
-Choose another Ollama model:
+### انتخاب مدل دیگر در Ollama
+
+برای استفاده از یک مدل دیگر در Ollama می‌توانید از دستور زیر استفاده کنید:
 
 ```bash
 python main.py --source sample/work.png --output outputs/work_activity.jpg --analyze-activities --vlm-model qwen3-vl:2b
 ```
 
-Video detection/tracking remains available without the VLM flag:
+### تشخیص و ردیابی افراد در ویدئو
+
+قابلیت تشخیص و ردیابی افراد در ویدئو بدون فعال‌کردن گزینه VLM نیز در دسترس است:
 
 ```bash
 python main.py --source sample/hall.mp4 --output outputs/hall_result.mp4
 ```
 
-Optional YOLO settings:
+### تنظیمات اختیاری YOLO
+
+امکان تغییر وزن‌های مدل و انتخاب دستگاه پردازش نیز وجود دارد:
 
 ```bash
 python main.py --source sample/work.png --output outputs/result.jpg --weights yolo11s.pt --device 0
 ```
 
-The default weights are `yolo11n.pt`; Ultralytics downloads them on first run. Install a PyTorch build suitable for your CPU/CUDA environment.
+وزن پیش‌فرض مدل `yolo11n.pt` است و Ultralytics در اولین اجرا آن را به‌صورت خودکار دانلود می‌کند. نسخه مناسبی از PyTorch را متناسب با محیط پردازشی CPU یا CUDA خود نصب کنید.
 
-## Limitations
-- The first VLM integration analyzes still images only; VLM video sampling and temporal work-status analysis are not implemented.
-- Each person's crop includes a margin of nearby scene context, but overlapping people or occlusion can still cause errors.
-- A VLM may omit a person or describe an action incorrectly. Compare its output with the original image and validate on representative workplace data.
-- A still image cannot establish that a person is idle.
+## محدودیت‌های پروژه
 
-Use appropriate notice, consent, access controls, and workplace privacy policies when processing people.
+- اولین نسخه از قابلیت VLM فقط تصاویر ثابت را تحلیل می‌کند؛ نمونه‌برداری از فریم‌های ویدئو برای تحلیل VLM و تحلیل زمانی وضعیت کاری هنوز پیاده‌سازی نشده است.
+- تصویر برش‌خورده هر فرد شامل بخشی از محیط اطراف او نیز می‌شود؛ بااین‌حال، هم‌پوشانی افراد یا پوشیده‌شدن بخشی از آن‌ها می‌تواند باعث بروز خطا شود.
+- مدل VLM ممکن است فردی را نادیده بگیرد یا فعالیت او را اشتباه توصیف کند. خروجی مدل را با تصویر اصلی مقایسه کنید و آن را روی داده‌های نمونه و واقعی محیط کار اعتبارسنجی کنید.
+- از روی یک تصویر ثابت نمی‌توان با اطمینان نتیجه گرفت که فردی بیکار است.
+
+هنگام پردازش تصاویر افراد، اطلاع‌رسانی مناسب، دریافت رضایت لازم، کنترل سطح دسترسی و رعایت سیاست‌های حریم خصوصی محیط کار را در نظر بگیرید.
